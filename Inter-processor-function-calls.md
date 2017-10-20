@@ -29,7 +29,7 @@ CALL F000:F003
 
 Before calling, the input parameters must be placed in the IPC data exchange area, and return bytes are found there when the call returns.
 
-The function sends the command number and parameters to the 6509 and sits in a loop waiting for INT 8 which is generated when the 6509 completesits job. The INT 8 handler reads the parameters back and returns from the function.
+The function sends the command number and parameters to the 6509 and sits in a loop waiting for INT 8 which is generated when the 6509 completes its job. The INT 8 handler reads the parameters back and returns from the function.
 
 The function number can be OR'ed with 80h, which indicates that the 8088 should allow the 6509 access to the system memory. This is used by the disk read and disk write functions which place the sector contents directly in the memory.
 
@@ -98,7 +98,7 @@ All parameters except the first byte are words, but with high-endian order (whic
 
 This function reads sector data from main memory, therefore must be called with bit 7 set (96h instead of 16h).
 
-### Function 97h - Disk sector read
+### Function 97h - Disk sector write
 
 Input bytes: 11. Output bytes: 4. Handler address: $0ADE.
 
