@@ -8,7 +8,12 @@ The vector of interrupt 7 (located at 0000:001C) contains a pointer to inter-pro
 
 The contents of the area as as follows:
 
- * 00h - Code to service the actual interrupt, which pops data from the stack and executes a far jump. During cold start, it is used to jump to the OS startup routine.
+ * 00h - Code to service the actual interrupt, which pops data from the stack and executes a far jump. During cold start, it is used to jump to the OS startup routine. The code looks like this:
+```
+POP AX
+POPF
+JMPF F000:0000
+```
  * 08h - Warm start flag, used to determine how to handle an interrupt from 6509.  If this is a cold start (first time an interrupt is received from the 6509), a value 0A55Ah is placed here and INT 7 is executed to boot the OS. Otherwise an IPC call is serviced and parameters are read from the 6509.
  * 0Ah - Data exchange area, 16 bytes long. This area holds input parameters that are passed to the 6509 via the on-board CIA, and stores return parameters passed back from the 6509 upon function return.
  * 1Ah - Table of function descriptions.
@@ -17,7 +22,9 @@ Each function in the table is described by six bytes:
 
  * 00h - Number of input bytes.
  * 01h - Number of output bytes.
- * 02h - Far address to be placed at the INT 7 handler. All functions in the MS-DOS IO.SYS file contain F000:0000 here, which points back to the ROM BIOS. The purpose of this is unclear, because actual call to INT 7 appears to be used only to cold-start the OS.
+ * 02h - Far address to be placed at the INT 7 handler. All functions in the MS-DOS IO.SYS file contain F000:0000 here, which points back to the routine in the ROM BIOS. This routine is used to finish the IPC call and return to the 8088 code. From the disassembly of the BIOS ROM it looks like it is used in situations when the 6509 processor is given access to the main memory; the purpose of this mechanism is unclear.
+
+Not that the return address should really point to F000:F000, not F000:0000. It only works because the original ROM is 4 kB in size and thus its content wraps every 4 kilobytes. When extending the ROM size, it is necessary to put an appropriate JMP instruction at this address.
 
 ## Calling functions
 
@@ -29,7 +36,7 @@ CALL F000:F003
 
 Before calling, the input parameters must be placed in the IPC data exchange area, and return bytes are found there when the call returns.
 
-The function sends the command number and parameters to the 6509 and sits in a loop waiting for INT 8 which is generated when the 6509 completes its job. The INT 8 handler reads the parameters back and returns from the function.
+The function sends the command number and parameters to the 6509 and sits in a loop waiting for INT 8 which is generated when the 6509 completesits job. The INT 8 handler reads the parameters back and returns from the function.
 
 The function number can be OR'ed with 80h, which indicates that the 8088 should allow the 6509 access to the system memory. This is used by the disk read and disk write functions which place the sector contents directly in the memory.
 
@@ -94,11 +101,11 @@ Input parameters are as follows:
  * Byte 7 - Offset of sector buffer.
  * Byte 7 - Segment of sector buffer.
 
-All parameters except the first byte are words, but with high-endian order (which is curious, because both 8088 and 6509 are little-endian). The function appears to hang if the buffer segment is 0100h or above; MS-DOS IO.SYS uses an intermediate buffer in the 0040 segment, where it copies the data before calling the function.
+All parameters except the first byte are words, but with high-endian order (which is curious, because both 8088 and 6509 are little-endian). 
 
 This function reads sector data from main memory, therefore must be called with bit 7 set (96h instead of 16h).
 
-### Function 97h - Disk sector write
+### Function 97h - Disk sector read
 
 Input bytes: 11. Output bytes: 4. Handler address: $0ADE.
 
