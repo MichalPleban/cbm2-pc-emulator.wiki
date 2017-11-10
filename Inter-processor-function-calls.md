@@ -95,7 +95,7 @@ Input bytes: 11. Output bytes: 4. Handler address: $0A7B.
 
 Input parameters are as follows:
 
- * Byte 2 - Unit number (0 or 1).
+ * Byte 2 - Disk/unit number (0 = D0,U8; 1 = D1,U8; 2=D0,U9; 3=D1,U9)
  * Byte 3 - Sector number.
  * Byte 5 - Track number.
  * Byte 7 - Offset of sector buffer.
@@ -111,11 +111,15 @@ Input bytes: 11. Output bytes: 4. Handler address: $0ADE.
 
 All the parameters are the same as with function 96h.
 
-### Function 18h - Empty
+### Function 18h - Initialize
 
-Input bytes: 0. Output bytes: 4. Handler address: $0C35.
+Input bytes: 0. Output bytes: 4. Handler address: $0C36.
 
-Does nothing - vector points to RTS.
+This function initializes the I/O library. Channels to the disk drives, printer, modem and serial device are opened. Own IRQ routine is installed which is responsible for reading the keys. Own GETIN routine is installed too.
+
+Output parameters:
+
+ * Byte 2 - 1 if drive #9 is installed, otherwise 0.
 
 ### Function 19h - Serial input
 
@@ -131,17 +135,22 @@ Input bytes: 3. Output bytes: 2. Handler address: $099D.
 
 The character at byte 2 in the data transfer area is output to the device #3.
 
-### Function 1Bh - Disk command
+### Function 1Bh - Serial configure
 
 Input bytes: 4. Output bytes: 2. Handler address: $0E29.
 
-The function sends a two-letter command (found at bytes 2 and 3) to the disk drive. The purpose of this function is unknown, and there is no possibility to send more than two bytes. It could be used to send the "UJ" command to reset the disk drive.
+Input parameters:
+
+ * Bytes 2 and 3 - two characters used as a filename to open channel to the serial port.
+ * Byte 4 - secondary address used to open channel to the serial port.
+
+The function configures a serial port with desired speed, parity and other parameters. The parameters are the same as used in BASIC to open a channel to serial port.
 
 ### Function 1Ch - Exit
 
 Input bytes: 0. Output bytes: 0. Handler address: $0933.
 
-This function executes a BRK instruction. It is possible that it was meant to be used to return back to the CBM BASIC, but the keyboard is unresponsive after this and a poweroff is required to actually return to the BASIC.
+This function executes a BRK instruction. It is possible that it was meant to be used to return back to the CBM BASIC, but the keyboard is unresponsive after this because the custom IRQ and GETIN routines are still installed.
 
 ### Function 1Dh - Console functions
 
