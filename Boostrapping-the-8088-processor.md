@@ -4,7 +4,7 @@ In order to start the 8088 processor, a series of steps needs to be done. This d
 
 ## 1. Prepare 8088 code
 
-Load the 8088 code into memory. By convention, the code should start at segment 0000h. It is possible to start the code at another location, but location 0008h has a special meaning anyway and it cannot be moved, as the location is hardcoded in the BIOS.
+Load the 8088 code into memory. By convention, the code should start at offset 0000h. It is possible to start the code at another location, but location 0008h has a special meaning anyway and it cannot be moved, as the location is hardcoded in the BIOS.
 
 Remember that 6509 memory starts at bank 1, whereas 8088 starts at segment 0000. Therefore, the 8088 card subtracts 1 from the bank number before accessing memory. Therefore, if you want to load the 8088 at code at, say, 0050:0000, you must place it at bank 1, location $0500.
 
