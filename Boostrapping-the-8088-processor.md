@@ -32,3 +32,5 @@ After laying down the values in memory, jump to $FF72 (the RUNCOPRO routine in t
 The 6509 processor enters an infinite loop. From now on, the 6509 can only be woken up by interrupts; specifically, an interrupt from 8088 to service an IPC function.
 
 The 8088 processor starts the INT 08 routine, which checks the INT 07 segment, location 0008h. If the location is 0000h, it it assumed to be cold start and INT 07 instruction is performed. From now on, the code from INT 07 vector takes control of the processor.
+
+If the 8088 code intends to use the provided I/O 6509 library, it should at this point call the IPC function 18h which initializes the 6509 library.
